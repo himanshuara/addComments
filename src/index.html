@@ -1,247 +1,206 @@
 <!DOCTYPE html>
-
+<html lang="en">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"
-    />
-    <title>Add Comments</title>
-    <meta name="viewport" content="minimal-ui,width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0">
-    <link href="c/demoPage.css" type="text/css"
-    rel="stylesheet" />
-    <link rel="stylesheet" href="c/index.css"
-    />
-    <link rel="stylesheet" href="c/style.css"
-    />
-    <!--     <link rel="stylesheet" href="qUNIT/qunit-1.14.0.css"> -->
-    <link rel="stylesheet" href="c/suggestor.css">
-    <link rel="stylesheet" href="c/nScroll.css">
-    <style>
-.wrap {
-    display: none
-}
-
-
-
-@media(max-width:600px) {
-    header,
-    #qsbFormBtn,
-    #newAutoSugg {
-        display: none
-    }
-    .section {
-        height: 600px
-    }
-    #serverAutoSugg {
-        width: 100%
-    }
-}
-
-body {
-    -moz-user-select: -moz-none;
-    -khtml-user-select: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-}
-
-    </style>
+    <meta charset="utf-8">
+    <title>Tower Safety Sign-Off Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="c/dashboard.css">
 </head>
-
 <body>
-    <header class="grd">
-        <div class="wrapper">
-            <a class="naukLogo" title="Naukri Framework"
-            href="index.php"></a>
-            <h1>Add Comments</h1>
-            <nav>
-                <div class="fr">
-                 <a id="tstCase" target="_blank" href="/src/resources/qunit/resources/tester.html">Test Cases</a>
-                    <a id="demoDD" target="_blank" href="https://github.com/himanshuara/addComments/blob/master/README.md">Documentations</a>
+    <main class="dashboard">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Vision Platform</p>
+                <h1>Tower Safety Sign-Off Dashboard</h1>
+                <p class="subtitle">
+                    Track vendor-completed installation and maintenance tasks, review defects, and complete safety engineer sign-off.
+                </p>
+            </div>
+            <div class="header-actions">
+                <span class="last-updated" id="lastUpdated"></span>
+                <button class="btn-secondary" id="exportCsv" type="button">Export CSV</button>
+            </div>
+        </header>
+
+        <section class="kpi-grid" aria-label="Summary metrics">
+            <article class="kpi-card">
+                <p class="kpi-label">Total Tasks</p>
+                <p class="kpi-value" id="kpiTotal">0</p>
+            </article>
+            <article class="kpi-card">
+                <p class="kpi-label">Pending Sign-Off</p>
+                <p class="kpi-value" id="kpiPending">0</p>
+            </article>
+            <article class="kpi-card">
+                <p class="kpi-label">Overdue Sign-Off</p>
+                <p class="kpi-value danger" id="kpiOverdue">0</p>
+            </article>
+            <article class="kpi-card">
+                <p class="kpi-label">Approved</p>
+                <p class="kpi-value success" id="kpiApproved">0</p>
+            </article>
+            <article class="kpi-card">
+                <p class="kpi-label">Rejected</p>
+                <p class="kpi-value warning" id="kpiRejected">0</p>
+            </article>
+            <article class="kpi-card">
+                <p class="kpi-label">AI Escalated</p>
+                <p class="kpi-value" id="kpiAiEscalated">0</p>
+            </article>
+        </section>
+
+        <section class="panel filter-panel" aria-label="Filter controls">
+            <div class="panel-head">
+                <h2>Filters</h2>
+                <p>Apply filters to narrow down tasks by geography, vendor, completion window and safety risk.</p>
+            </div>
+            <div class="filters-grid">
+                <label class="field">
+                    <span>Search</span>
+                    <input id="searchInput" type="text" placeholder="Ref ID, Indus ID, site name">
+                </label>
+
+                <label class="field">
+                    <span>Circle</span>
+                    <select id="circleFilter">
+                        <option value="">All circles</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Vendor</span>
+                    <select id="vendorFilter">
+                        <option value="">All vendors</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Task Type</span>
+                    <select id="taskTypeFilter">
+                        <option value="">All task types</option>
+                        <option value="Installation">Installation</option>
+                        <option value="Maintenance">Maintenance</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Safety Sign-Off Status</span>
+                    <select id="statusFilter">
+                        <option value="">All statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>AI Recommendation</span>
+                    <select id="aiFilter">
+                        <option value="">All</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Completion Date From</span>
+                    <input id="dateFrom" type="date">
+                </label>
+
+                <label class="field">
+                    <span>Completion Date To</span>
+                    <input id="dateTo" type="date">
+                </label>
+
+                <div class="checkbox-stack">
+                    <label class="checkbox-field">
+                        <input id="pendingOnly" type="checkbox">
+                        <span>Show pending sign-off only</span>
+                    </label>
+                    <label class="checkbox-field">
+                        <input id="overdueOnly" type="checkbox">
+                        <span>Show overdue tasks only (&gt; 24h)</span>
+                    </label>
                 </div>
-            </nav>
-        </div>
-    </header>
-
-
-    <div class="section">
-
-        <!-- <form id="dForm" onsubmit="return false" name="dropDownFrm" method="post" action="index.php"> -->
-
-
-        <div class="wrap" id="CsingleSelectDependent"
-        style="display:block;height: 2000px;">
-            <div style=" font-size:16px; margin-bottom:20px;clear:both;">Comments with <strong style="font-size:18px; color:rgb(246, 53, 53)">prefilled </strong> data</div>
-          
-        <div>
-                            <div class="cmmntCont cmmt posR fl">
-                               <em class="cmmntPfData" data-params="{id:'1'}">Click Here</em>
-                               </div>
-                              
-        </div>
-        <div style=" font-size:16px; margin-bottom:20px;clear:both;">Comments with <strong style="font-size:18px; color:rgb(246, 53, 53)">Ajax </strong> data</div>
-          
-        <div>
-                            <div class="cmmntCont cmmt posR fl">
-                               <em class="cmmntAjax" data-params="{id:'1'}">Click Here</em>
-                               </div>
-                              
-        </div>
-           <div style=" font-size:16px; margin-bottom:20px;clear:both;"> <strong style="font-size:18px; color:rgb(246, 53, 53)">Read only</strong> comments</div>
-          
-        <div>
-                            <div class="cmmntCont cmmt posR fl">
-                               <em class="cmmntRdOnly" data-params="{id:'1'}">Click Here</em>
-                               </div>
-                              
-        </div>
-        <div style=" font-size:16px; margin-bottom:20px;clear:both;">Comments with  <strong style="font-size:18px; color:rgb(246, 53, 53)">Template</strong> for tuples</div>
-          
-        <div>
-                            <div class="cmmntCont cmmt posR fl">
-                               <em class="cmmntTupTpl" data-params="{id:'1'}">Click Here</em>
-                               </div>
-                              
-        </div>
-        <div style=" font-size:16px; margin-bottom:20px;clear:both;">Comments with  <strong style="font-size:18px; color:rgb(246, 53, 53)">Template</strong> for footer</div>
-          
-        <div>
-                            <div class="cmmntCont cmmt posR fl">
-                               <em class="cmmntFotTpl" data-params="{id:'1'}">Click Here</em>
-                               </div>
-                              
-        </div>
-        </div>
-        <!-- </form> -->
-
-    </div>
-
-    <div id="lightbox" class="light" style="display:none; background-color:#fff; padding:20px">
-        <h1 align="center" class="clr">Documentation <span class="cross" id="impClose">x</span>
-        </h1>
-        <h1 style="font-size:18px"></h1>
-        <div id="tabNavContainer" class="tabNavCont">
-            <ul class="tabsNav">
-                <li>
-                    <a rel="tab1" href="javascript:void(0)">HTML</a>
-                </li>
-                <li>
-                    <a rel="tab2" href="javascript:void(0)">CSS</a>
-                </li>
-                <li>
-                    <a rel="tab3" href="javascript:void(0)">Plugin Call</a>
-                </li>
-                <li>
-                    <a rel="tab4" href="javascript:void(0)">JSON Data Format</a>
-                </li>
-                <li>
-                    <a rel="tab5" href="javascript:void(0)">Full Code</a>
-                </li>
-                <li>
-                    <a rel="tab6" href="javascript:void(0)">All Parameters</a>
-                </li>
-                <li>
-                    <a rel="tab7" href="javascript:void(0)">FAQ</a>
-                </li>
-            </ul>
-        </div>
-        <div class="tabPanelCont">
-            <div id="tab1" class="tabPanel tabPanel-hide">
             </div>
-            <div id="tab2" class="tabPanel tabPanel-hide">
+            <div class="filter-actions">
+                <button class="btn-primary" id="applyFilters" type="button">Apply Filters</button>
+                <button class="btn-ghost" id="resetFilters" type="button">Reset</button>
             </div>
-            <div id="tab3" class="tabPanel tabPanel-show">
+        </section>
+
+        <section class="insight-grid" aria-label="Summary insights">
+            <article class="panel">
+                <div class="panel-head">
+                    <h2>Task Mix</h2>
+                    <p>Distribution of installation and maintenance tasks in the current view.</p>
+                </div>
+                <div class="meter-group">
+                    <div class="meter-row">
+                        <div class="meter-label-wrap">
+                            <span>Installation</span>
+                            <span id="installCount">0</span>
+                        </div>
+                        <div class="meter-track">
+                            <div class="meter-fill meter-install" id="installBar"></div>
+                        </div>
+                    </div>
+                    <div class="meter-row">
+                        <div class="meter-label-wrap">
+                            <span>Maintenance</span>
+                            <span id="maintenanceCount">0</span>
+                        </div>
+                        <div class="meter-track">
+                            <div class="meter-fill meter-maintenance" id="maintenanceBar"></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-head">
+                    <h2>Safety Sign-Off SLA</h2>
+                    <p>Time taken from task completion to safety closure.</p>
+                </div>
+                <ul class="sla-list">
+                    <li><span>Signed within 24h</span><strong id="slaWithin24">0</strong></li>
+                    <li><span>Signed after 24h</span><strong id="slaAfter24">0</strong></li>
+                    <li><span>Open within 24h</span><strong id="slaOpenWithin24">0</strong></li>
+                    <li><span>Open after 24h</span><strong id="slaOpenAfter24">0</strong></li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="panel table-panel" aria-label="Task table">
+            <div class="panel-head table-head">
+                <h2>Vendor Task Register</h2>
+                <p id="resultCount">0 records</p>
             </div>
-            <div id="tab4" class="tabPanel tabPanel-show">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ref ID</th>
+                            <th>Indus ID</th>
+                            <th>Site Name</th>
+                            <th>Site Type</th>
+                            <th>Task Type</th>
+                            <th>Circle</th>
+                            <th>Vendor</th>
+                            <th>Created Date</th>
+                            <th>TM Completion Date</th>
+                            <th>Defects Observed</th>
+                            <th>AI Recommendation</th>
+                            <th>Safety Sign-Off</th>
+                            <th>AI Report</th>
+                            <th>Next Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody"></tbody>
+                </table>
             </div>
-            <div id="tab5" class="tabPanel tabPanel-hide">
-            </div>
-            <div class="tabPanel tabPanel-show" id="tab6">
-            </div>
-            <div class="tabPanel tabPanel-show" id="tab7">
-            </div>
-        </div>
-    </div>
-    <div style="width:1000px; margin:0 auto; margin-top:40px; display:none">
-        <h1>Unit Test cases result</h1>
-        <div id="qunit"></div>
-        <div id="qunit-fixture"></div>
-    </div>
-    <script type="text/javascript" src="http://code.jquery.com/jquery-1.11.0.min.js"></script>
-    
-    <!--<script src="qUNIT/qunit-1.14.0.js" ></script>
-    <script src="qUNIT/blanket.min.js" ></script>-->
-    <script type="text/javascript" src="j/addComment.js"
-    ></script>
-    <script type="text/javascript" src="j/customScroll_v2.js"
-    ></script>
-
-    <script type="text/javascript" src="j/data.js"></script>
-    <script type="text/javascript" src="j/call.js"></script>
-
-    <script type="text/javascript">
-$(document).ready(function() {
-    $('#test').click(function() {
-        $('#hh').show();
-    })
-    $('.left li').click(
-        function() {
-            var id;
-            $('.left li').each(
-                function() {
-                    if (
-                        $(
-                            this
-                        )
-                        .hasClass(
-                            'active'
-                        )
-                    ) {
-                        $
-                            (
-                                this
-                            )
-                            .removeClass(
-                                'active'
-                            );
-                        id
-                            =
-                            $(
-                                this
-                            )
-                            .attr(
-                                'id'
-                            );
-                    }
-                })
-            $(this).addClass(
-                'active'
-            );
-            $('#C' + id).hide();
-            $('#C' + $(this)
-                .attr(
-                    'id'
-                )).show();
-        })
-})
-
-function openCurrentTab(n) {
-    $('#' + n).click()
-}
-openCurrentTab('singleSelectDependent');
-
-    </script>
-
-    <script type="text/javascript">
-$('.sSearch').click(function() {
-    window.location.assign(
-        'http://jobsearch.naukri.com/' +
-        $.trim($(this).parent()
-            .siblings().children()
-            .val().replace(
-                /,$/g, '')) +
-        '-jobs')
-})
-
-    </script>
+        </section>
+    </main>
+    <script src="j/dashboard.js"></script>
 </body>
-
 </html>
